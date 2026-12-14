@@ -1,6 +1,6 @@
 # Real-time multimodal voice agent
 
-Ask a question about an object on camera, follow up using conversation memory and interrupt the spoken reply. The FastAPI server combines WebRTC VAD, faster-whisper, Gemini and Piper. The browser captures the camera and microphone and plays streamed WAV clips.
+A real-time multimodal voice agent designed to process continuous audio and video streams, maintain conversational context, and support natural interruptions through barge-in detection. The FastAPI server combines WebRTC VAD, faster-whisper, Gemini and Piper. The browser captures the camera and microphone and plays streamed WAV clips.
 
 **Measured on a repeated book-title question** — 2 of 5 trials delivered the first audio clip within 500 ms. Median latency was 1,673.2 ms. See [the evaluation report](REPORT.md) for the route breakdown, video experiment and limitations.
 
