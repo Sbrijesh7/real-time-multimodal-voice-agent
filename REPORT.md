@@ -32,6 +32,9 @@ The earlier diagnostic build achieved one sub-500 ms trial and a 1,572.9 ms medi
 
 **Interruption.** Earlier browser measurements included 101 ms and 134 ms from estimated microphone onset to issuing the playback stop command. Both observations were below 150 ms. These readings do not establish physical audio cessation or upstream cancellation within 150 ms. No complete distribution was recorded.
 
-## Next experiments
+## Future Improvements
 
-Test more objects, lighting conditions, speakers and natural pauses. Measure missed speech, false starts, answer correctness and interruption timing independently. For missing fields, compare a local OCR pass on the current frame with a fresh remote request. Preserve all fallback trials when reporting latency.
+Further evaluation will focus on diverse objects, lighting conditions, speakers and conversational pauses to assess the robustness of the system.
+Potential improvements include integrating local OCR for text extraction, optimising voice activity detection, reducing dependency on remote inference and improving the reliability of proactive visual analysis.
+
+Additional benchmarking will evaluate transcription accuracy, false speech activation, visual grounding accuracy and end-to-end interruption latency.
