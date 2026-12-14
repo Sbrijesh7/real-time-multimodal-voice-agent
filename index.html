@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Visual Voice Agent · Wipro Assignment</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Avenir Next", Avenir, system-ui, sans-serif;
+            color: #202349;
+            background: #f3f4fa;
+            --ink: #202349;
+            --muted: #565d7a;
+            --line: #e1e4f2;
+            --purple: #5733bf;
+        }
+
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        main { width: min(1160px, calc(100% - 40px)); margin: 32px auto; }
+        h1, h2, p { margin: 0; }
+        h1 { max-width: 15ch; font-size: clamp(2.35rem, 5.4vw, 4.1rem); letter-spacing: -.065em; line-height: 1.02; }
+        h2 { font-size: 1.06rem; letter-spacing: -.018em; }
+        .hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 28px;
+            min-height: 232px;
+            padding: clamp(24px, 4.1vw, 47px);
+            margin-bottom: 20px;
+            color: white;
+            background: linear-gradient(115deg, #191c49 24%, #28225d 67%, #3b236b);
+            border-radius: 19px;
+        }
+        .hero::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #56d7f6, #777dff 36%, #d877e9 70%, #ffad81);
+        }
+        .hero-art {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .hero-art::before,
+        .hero-art::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            aspect-ratio: 1;
+        }
+        .hero-art::before {
+            width: 460px;
+            top: -205px;
+            right: -45px;
+            background: conic-gradient(from 80deg, #b489f1, #e67bd1, #8153dd, #537ef3, #64d0ed, #b489f1);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 59px), #000 calc(100% - 58px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 59px), #000 calc(100% - 58px));
+            opacity: .55;
+        }
+        .hero-art::after {
+            width: 325px;
+            top: -145px;
+            right: 24px;
+            border: 1px solid #d8c7ff66;
+        }
+        .project-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 16px;
+            color: #e1dcff;
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .105em;
+            text-transform: uppercase;
+        }
+        .project-label::before {
+            content: "";
+            width: 15px;
+            height: 3px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #60dcf3, #d06ee9);
+        }
+        .hero .intro { margin-top: 14px; color: #e3e1f8; font-size: .99rem; }
+        .controls { display: flex; flex-wrap: wrap; gap: 10px; }
+        button { padding: 11px 17px; border-radius: 9px; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+        button:focus-visible { outline: 3px solid #7de4f7; outline-offset: 4px; }
+        #start { color: #26204e; background: #fbfaff; border: 1px solid #fbfaff; }
+        #start:not(:disabled):hover { background: #e6e0ff; }
+        #stop { color: white; background: #211845; border: 1px solid #a89ac9; }
+        #stop:not(:disabled):hover { background: #3c2b68; }
+        button:disabled { opacity: .62; cursor: default; }
+        .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 17px; align-items: stretch; }
+        .panel { background: white; border: 1px solid var(--line); border-radius: 15px; overflow: hidden; box-shadow: 0 8px 24px #25205209; }
+        .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 17px 20px; gap: 12px; border-bottom: 1px solid var(--line); min-height: 58px; }
+        #camera-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 9px;
+            border-radius: 20px;
+            background: #f0f1f7;
+            color: #4f5571;
+            font-size: .79rem;
+            font-weight: 700;
+        }
+        #camera-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #7c84a0; }
+        .panel:has(.camera.live) #camera-status { color: #005748; background: #def9f0; }
+        .panel:has(.camera.live) #camera-status::before { background: #00816d; }
+
+        .camera {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            display: grid;
+            place-items: center;
+            margin: 14px 14px 0;
+            overflow: hidden;
+            border-radius: 10px;
+            background: radial-gradient(ellipse at 50% 95%, #2d245b, #171a3a 72%);
+            color: #dddaf6;
+            font-size: .9rem;
+        }
+        .camera video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
+        .camera.live video { visibility: visible; }
+        .camera.live p { visibility: hidden; }
+        .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 16px 18px; gap: 11px; }
+        .metrics dt { color: var(--muted); font-size: .76rem; line-height: 1.3; }
+        .metrics dd { margin: 4px 0 0; color: var(--purple); font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .barge-metric { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 10px; }
+        .conversation { display: flex; flex-direction: column; min-height: 425px; }
+        #messages { flex: 1; height: 325px; max-height: 470px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+        #empty { color: var(--muted); max-width: 32ch; line-height: 1.5; }
+        #messages article { align-self: flex-start; width: fit-content; max-width: 89%; padding: 10px 13px; border: 1px solid #e0d9fa; border-radius: 4px 12px 12px; background: #f2edff; overflow-wrap: anywhere; }
+        #messages article.user { align-self: flex-end; border-color: #d6e3fc; border-radius: 12px 4px 12px 12px; background: #eef4ff; }
+        #messages strong { font-size: .76rem; color: #5139a3; }
+        #messages article.user strong { color: #35568b; }
+        #messages article p { margin-top: 3px; line-height: 1.45; }
+        #status { border-top: 1px solid var(--line); padding: 13px 20px; color: #504781; background: #faf9ff; min-height: 49px; font-size: .9rem; }
+
+        @media (max-width: 740px) {
+            main { width: calc(100% - 28px); margin: 15px auto 28px; }
+            .hero { align-items: start; flex-direction: column; gap: 22px; }
+            .hero-art { opacity: .55; }
+            .hero-art::before { right: -220px; }
+            .hero-art::after { right: -150px; }
+            .layout { grid-template-columns: 1fr; }
+            .conversation { min-height: 360px; }
+            #messages { height: 270px; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header class="hero">
+            <div class="hero-art" aria-hidden="true"></div>
+            <div>
+                <p class="project-label">Wipro recruitment assignment</p>
+                <h1>Visual Voice Agent</h1>
+                <p class="intro">Show an object and ask a question aloud.</p>
+            </div>
+            <div class="controls">
+                <button id="start" type="button">Start session</button>
+                <button id="stop" type="button" disabled>Stop</button>
+            </div>
+        </header>
+
+        <div class="layout">
+            <section class="panel" aria-labelledby="camera-heading">
+                <div class="panel-head">
+                    <h2 id="camera-heading">Camera</h2>
+                    <span id="camera-status">Off</span>
+                </div>
+                <div class="camera" id="camera-preview">
+                    <p>Camera preview</p>
+                    <video id="video" muted playsinline aria-label="Live camera preview"></video>
+                </div>
+                <dl class="metrics">
+                    <div><dt>Speech end to first audio</dt><dd id="latency">–</dd></div>
+                    <div><dt>Gemini first text</dt><dd id="model-latency">–</dd></div>
+                    <div><dt>Frames in buffer</dt><dd id="frames">–</dd></div>
+                    <div class="barge-metric"><dt>Estimated speech onset to playback stop</dt><dd id="barge-latency">–</dd></div>
+                </dl>
+            </section>
+
+            <section class="panel conversation" aria-labelledby="conversation-heading">
+                <div class="panel-head"><h2 id="conversation-heading">Conversation</h2></div>
+                <div id="messages" role="log" aria-label="Conversation">
+                    <p id="empty">Start a session to see your questions and the agent’s replies here.</p>
+                </div>
+                <p id="status" role="status">Session stopped</p>
+            </section>
+        </div>
+    </main>
+
+    <script type="module">
+        const element = (id) => document.getElementById(id)
+        const startButton = element("start")
+        const stopButton = element("stop")
+        const video = element("video")
+        const messages = element("messages")
+        const status = element("status")
+        const microphoneFrameMs = 20
+        const onsetRmsThreshold = 0.0126
+        const maxQuietGapMs = 80
+        let activeSession = null
+
+        function addMessage(label, text, className) {
+            element("empty")?.remove()
+            const message = document.createElement("article")
+            message.className = className
+            const speaker = document.createElement("strong")
+            speaker.textContent = label
+            const body = document.createElement("p")
+            body.textContent = text
+            message.append(speaker, body)
+            messages.append(message)
+            messages.scrollTop = messages.scrollHeight
+        }
+
+        function socketUrl(path, id) {
+            const scheme = location.protocol === "https:" ? "wss:" : "ws:"
+            return `${scheme}//${location.host}${path}?session_id=${id}`
+        }
+
+        function waitForSocket(socket, label) {
+            return new Promise((resolve, reject) => {
+                socket.addEventListener("open", resolve, { once: true })
+                socket.addEventListener("error", () => reject(
+                    new Error(`${label} could not connect`)
+                ), { once: true })
+                socket.addEventListener("close", () => reject(
+                    new Error(`${label} connection closed`)
+                ), { once: true })
+            })
+        }
+
+        function stopPlayback(session) {
+            session.turnId = null
+            session.nextPlaybackAt = 0
+            session.decodeQueue = Promise.resolve()
+
+            for (const source of session.sources) {
+                source.stop()
+                source.disconnect()
+            }
+            session.sources.clear()
+        }
+
+        function trackInterruptionAudio(session, buffer) {
+            if (session.sources.size === 0 || buffer.byteLength !== 640) return
+
+            const samples = new DataView(buffer)
+            let totalSquares = 0
+
+            for (let offset = 0; offset < samples.byteLength; offset += 2) {
+                const sample = samples.getInt16(offset, true) / 32768
+                totalSquares += sample * sample
+            }
+
+            const rms = Math.sqrt(totalSquares / (samples.byteLength / 2))
+            if (rms < onsetRmsThreshold) return
+
+            const now = performance.now()
+            if (session.lastLoudFrameAt === undefined ||
+                now - session.lastLoudFrameAt > maxQuietGapMs) {
+                session.interruptionOnset = now - microphoneFrameMs
+            }
+            session.lastLoudFrameAt = now
+        }
+
+        function interruptPlayback(session) {
+            const messageAt = performance.now()
+            const hadPlayback = session.sources.size > 0
+            const estimatedOnset = session.interruptionOnset
+            const lastLoudFrameAt = session.lastLoudFrameAt
+
+            stopPlayback(session)
+            const stoppedAt = performance.now()
+            session.interruptionOnset = undefined
+            session.lastLoudFrameAt = undefined
+            if (!hadPlayback) return
+
+            const commandDelay = (stoppedAt - messageAt).toFixed(1)
+            if (estimatedOnset === undefined || lastLoudFrameAt === undefined ||
+                messageAt - lastLoudFrameAt > 120 ||
+                messageAt - estimatedOnset > 700) {
+                element("barge-latency").textContent = "Onset unavailable"
+                console.log(`Barge-in: onset unavailable | speech_started to stop command: ${commandDelay} ms`)
+                return
+            }
+
+            const detectedDelay = Math.round(stoppedAt - estimatedOnset)
+            element("barge-latency").textContent = `${detectedDelay} ms`
+            console.log(
+                `Barge-in: estimated onset to stop command: ${detectedDelay} ms | ` +
+                `speech_started to stop command: ${commandDelay} ms`
+            )
+        }
+
+        function stopSession(message = "Session stopped") {
+            const session = activeSession
+            if (!session) return
+            activeSession = null
+
+            stopPlayback(session)
+            clearTimeout(session.frameTimer)
+            session.audioSocket?.close()
+            session.videoSocket?.close()
+            session.stream?.getTracks().forEach((track) => track.stop())
+            if (session.context && session.context.state !== "closed") {
+                void session.context.close().catch(console.error)
+            }
+
+            video.srcObject = null
+            element("camera-preview").classList.remove("live")
+            element("camera-status").textContent = "Off"
+            startButton.disabled = false
+            stopButton.disabled = true
+            status.textContent = message
+        }
+
+        function handleAudioMessage(session, data) {
+            if (activeSession !== session) return
+
+            if (typeof data === "string") {
+                if (data === "speech_started") {
+                    interruptPlayback(session)
+                    status.textContent = "Listening…"
+                } else if (data.startsWith("speech_ended:")) {
+                    session.turnId = Number(data.split(":")[1])
+                    session.endedAt = performance.now()
+                    session.receivedAudio = false
+                    element("latency").textContent = "–"
+                    element("model-latency").textContent = "–"
+                    status.textContent = "Processing question…"
+                } else if (data.startsWith("Transcript: ")) {
+                    const transcript = data.slice("Transcript: ".length)
+                    if (transcript === "(empty)") {
+                        status.textContent = "No speech transcribed. Try again."
+                    } else {
+                        addMessage("You", transcript, "user")
+                    }
+                } else if (data.startsWith("Gemini first text: ")) {
+                    const milliseconds = data.match(/\d+(?= ms)/)
+                    if (milliseconds) {
+                        element("model-latency").textContent = `${milliseconds[0]} ms`
+                    }
+                } else if (data.startsWith("Answer: ")) {
+                    const answer = data.slice("Answer: ".length)
+                    if (answer === "(empty)") {
+                        status.textContent = "No answer returned. Try again."
+                    } else {
+                        addMessage("Agent", answer, "agent")
+                    }
+                } else if (data.startsWith("Gemini request failed") ||
+                           data === "No camera frame available") {
+                    status.textContent = data
+                }
+                return
+            }
+
+            if (data.byteLength <= 4) return
+            const turnId = new DataView(data).getUint32(0)
+            if (turnId !== session.turnId) return
+
+            if (!session.receivedAudio) {
+                session.receivedAudio = true
+                const delay = Math.round(performance.now() - session.endedAt)
+                element("latency").textContent = `${delay} ms`
+            }
+
+            session.decodeQueue = session.decodeQueue.then(async () => {
+                if (turnId !== session.turnId) return
+                const clip = await session.context.decodeAudioData(data.slice(4))
+                if (turnId !== session.turnId) return
+
+                const source = session.context.createBufferSource()
+                source.buffer = clip
+                source.connect(session.context.destination)
+                source.onended = () => {
+                    source.disconnect()
+                    const wasScheduled = session.sources.delete(source)
+                    if (wasScheduled && session.sources.size === 0 &&
+                        activeSession === session && session.turnId === turnId) {
+                        status.textContent = "Ready for another question"
+                    }
+                }
+
+                const startAt = Math.max(
+                    session.context.currentTime, session.nextPlaybackAt
+                )
+                if (session.sources.size === 0) {
+                    session.interruptionOnset = undefined
+                    session.lastLoudFrameAt = undefined
+                }
+                source.start(startAt)
+                session.sources.add(source)
+                session.nextPlaybackAt = startAt + clip.duration
+                status.textContent = "Speaking…"
+            }).catch((error) => {
+                if (activeSession === session && turnId === session.turnId) {
+                    status.textContent = `Playback error: ${error.message}`
+                }
+            })
+        }
+
+        function startCameraFrames(session) {
+            const canvas = document.createElement("canvas")
+            canvas.width = 320
+            canvas.height = Math.max(
+                1, Math.round(canvas.width * video.videoHeight / video.videoWidth)
+            )
+            const drawing = canvas.getContext("2d")
+            const socket = session.videoSocket
+
+            function scheduleFrame(delay) {
+                session.frameTimer = setTimeout(sendFrame, delay)
+            }
+
+            function sendFrame() {
+                if (activeSession !== session || socket.readyState !== WebSocket.OPEN) return
+
+                drawing.drawImage(video, 0, 0, canvas.width, canvas.height)
+                canvas.toBlob((frame) => {
+                    if (activeSession !== session || socket.readyState !== WebSocket.OPEN) return
+                    if (frame) {
+                        socket.send(frame)
+                    } else {
+                        scheduleFrame(500)
+                    }
+                }, "image/jpeg", 0.7)
+            }
+
+            socket.addEventListener("message", ({ data }) => {
+                if (activeSession !== session) return
+                const result = JSON.parse(data)
+                if (Number.isInteger(result.buffer_size)) {
+                    element("frames").textContent = `${result.buffer_size} / 6`
+                }
+                scheduleFrame(result.changed || result.error ? 500 : 1000)
+            })
+
+            sendFrame()
+        }
+
+        async function startSession() {
+            if (activeSession) return
+            const session = {
+                sources: new Set(),
+                decodeQueue: Promise.resolve(),
+                nextPlaybackAt: 0,
+                turnId: null,
+            }
+
+            activeSession = session
+            startButton.disabled = true
+            stopButton.disabled = false
+            status.textContent = "Waiting for microphone and camera access…"
+
+            for (const metric of ["latency", "model-latency", "frames", "barge-latency"]) {
+                element(metric).textContent = "–"
+            }
+            messages.replaceChildren()
+            const empty = document.createElement("p")
+            empty.id = "empty"
+            empty.textContent = "Show an object and ask your first question."
+            messages.append(empty)
+
+            try {
+                // Resume Web Audio as part of the user's Start button click.
+                session.context = new AudioContext({ sampleRate: 16000 })
+                await session.context.resume()
+                if (activeSession !== session) return
+
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: true, noiseSuppression: true },
+                    video: true,
+                })
+                if (activeSession !== session) {
+                    stream.getTracks().forEach((track) => track.stop())
+                    return
+                }
+                session.stream = stream
+
+                video.srcObject = new MediaStream(stream.getVideoTracks())
+                await video.play()
+                if (activeSession !== session) return
+
+                element("camera-preview").classList.add("live")
+                element("camera-status").textContent = "Live"
+                status.textContent = "Connecting to the voice agent…"
+
+                await session.context.audioWorklet.addModule("/pcm-worklet.js")
+                if (activeSession !== session) return
+
+                const sessionId = crypto.randomUUID()
+                const audioSocket = new WebSocket(socketUrl("/ws", sessionId))
+                const videoSocket = new WebSocket(socketUrl("/ws/video", sessionId))
+                session.audioSocket = audioSocket
+                session.videoSocket = videoSocket
+                audioSocket.binaryType = "arraybuffer"
+
+                await Promise.all([
+                    waitForSocket(audioSocket, "Audio"),
+                    waitForSocket(videoSocket, "Camera"),
+                ])
+                if (activeSession !== session) return
+
+                for (const socket of [audioSocket, videoSocket]) {
+                    socket.addEventListener("close", () => {
+                        if (activeSession === session) {
+                            stopSession("Connection closed. Start a new session to reconnect.")
+                        }
+                    })
+                }
+
+                audioSocket.addEventListener("message", ({ data }) => {
+                    handleAudioMessage(session, data)
+                })
+
+                const mic = session.context.createMediaStreamSource(stream)
+                const worklet = new AudioWorkletNode(session.context, "pcm-processor", {
+                    channelCount: 1,
+                })
+                worklet.port.onmessage = ({ data }) => {
+                    if (activeSession === session && audioSocket.readyState === WebSocket.OPEN) {
+                        trackInterruptionAudio(session, data)
+                        audioSocket.send(data)
+                    }
+                }
+                mic.connect(worklet)
+                worklet.connect(session.context.destination)
+
+                startCameraFrames(session)
+                status.textContent = "Ready. Ask a question aloud."
+            } catch (error) {
+                if (activeSession === session) {
+                    stopSession(`Could not start: ${error.message}`)
+                }
+            }
+        }
+
+        startButton.addEventListener("click", startSession)
+        stopButton.addEventListener("click", () => stopSession())
+    </script>
+</body>
+</html>

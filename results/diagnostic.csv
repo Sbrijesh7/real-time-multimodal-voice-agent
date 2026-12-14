@@ -1,0 +1,6 @@
+run,status,transcript,scene_check,route,first_phrase,source_end_to_first_audio_ms,speech_end_event_to_first_audio_ms
+1,ok,What is the title of this book?,matched_title,scene,The Book of Great Books.,454.3,105.8
+2,ok,What is the title of this book?,no_visible_facts,live,"The title of this book is ""The Book of Great Books:",2081.9,1733.6
+3,ok,What is the title of this book?,no_visible_facts,live,"The title is ""The Book of Great Books:",1572.9,1224.4
+4,ok,What is the title of this book?,analysis_pending,live,"The book is titled ""The Book of Great Books:",2416.7,2068.7
+5,ok,What is the title of this book?,no_visible_facts,live,The title is The Book of Great Books:,1303.2,955.2
